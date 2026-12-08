@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folium: a free PDF reader for Windows and Android</title>
+<meta name="description" content="Read, mark up and file PDFs offline with no account. Folium is open source under MIT and never changes your original file.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Folium: a free PDF reader for Windows and Android">
+<meta property="og:description" content="Read, mark up and file PDFs offline with no account. Open source under MIT.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+/* Folium's own type, self-hosted (the type id "instrument" with its Google link swapped for the client's files) */
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Sans Wide"; src: url(fonts/instrument-sans-latin-wdth-normal.woff2) format("woff2"); font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url(fonts/dm-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url(fonts/dm-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+:root {
+  --p-bg: #ffffff; --p-surface: #fafafa; --p-ink: #262626; --p-muted: #686868;
+  --p-accent: #2456d6; --p-accent-ink: #ffffff; --p-action: #2456d6; --p-action-ink: #ffffff;
+  --p-inv-bg: #262626; --p-inv-surface: #333333; --p-inv-ink: #ffffff; --p-inv-muted: #a5a5a5;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #262626; --p-inv-action: #ffffff; --p-inv-action-ink: #262626;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500; --display-tracking: -0.028em; --display-tracking-xl: -0.036em;
+  --display-stretch: 96%; --ly-scale: 1.04;
+}
+/* Folium's design tokens for the drawn app (DESIGN-SYSTEM.md) */
+:root {
+  --fo-bg: #ffffff; --fo-side: #fafafa; --fo-desk: #f5f5f5; --fo-line: #e8e8e8; --fo-line-2: #dedede;
+  --fo-ink: #262626; --fo-muted: #686868; --fo-accent: #2456d6; --fo-tint: #e9effc; --fo-r: 10px;
+  --fo-yellow: #ffd230; --fo-green: #5ee9b5; --fo-blue: #74d4ff; --fo-pink: #ffa1ad; --fo-orange: #ffb86a;
+  --fo-deep: #0f2466; --fo-bright: #5a8bff;
+}
+/* the system's light or dark theme: Folium's dark tokens */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --p-bg: #141414; --p-surface: #191919; --p-ink: #f5f5f5; --p-muted: #8c8c8c;
+    --p-accent: #5a8bff; --p-accent-ink: #0b0b0b; --p-action: #3a6bea; --p-action-ink: #ffffff;
+    --fo-bg: #191919; --fo-side: #161616; --fo-desk: #101010; --fo-line: #2a2a2a; --fo-line-2: #333333;
+    --fo-ink: #f5f5f5; --fo-muted: #8c8c8c; --fo-accent: #5a8bff; --fo-tint: #1c2640;
+  }
+  html[data-ground="sky"] { --ground-bg: #1b2433; --ground-surface: #222d3f; --ground-ink: #eef2f8; --ground-muted: #a7b2c2; --ground-accent: #5a8bff; }
+}
+
+/* the logo: Folium's mark.svg as a mask, so it takes the ink in both themes */
+.fo-mark { display: inline-block; width: 24px; height: 24px; flex: none; background: currentColor; -webkit-mask: url(mark.svg) center / contain no-repeat; mask: url(mark.svg) center / contain no-repeat; }
+.nav__logo { gap: 8px; }
+
+/* the language switch: a segmented control of two buttons */
+.lang { display: inline-flex; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.lang button { min-width: 44px; height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 14px/1 var(--font-mono); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1023px) { .nav.is-open .nav__actions .lang { justify-self: center; } .lang button { height: 40px; } }
+/* one filled button on screen at a time: while the hero's or the close's button shows, the bar's stands as an outline */
+html.cta-near .nav:not(.is-open) .nav__actions .btn--primary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+@media (max-width: 359px) { .nav .nav__actions .btn--primary { padding-inline: 12px; } .nav__logo .nav__name { display: none; } .nav__logo { min-width: 44px; } .lang button { min-width: 40px; padding: 0 6px; } }
+
+/* hero: the frame's ground is Folium's dither field (folium.js), flat brand blue without WebGL */
+.hero--centred .hero__window { background: #2456d6; }
+.hero__window > .fo-dither { position: absolute; inset: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
+.hero__lead { font-size: var(--ly-lead); line-height: 1.5; }
+/* body copy in the ink; the brand grey stays for labels and captions */
+.hero.hero--centred .hero__lead, main .t-lead { color: var(--ink); }
+html[data-buttons="pill"] .hero .btn-row .btn--secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+
+/* ---------- the drawn Folium app (shared) ---------- */
+.fo { font: 400 13px/1.45 var(--font-text); color: var(--fo-ink); letter-spacing: 0; text-align: left; }
+.fo svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fo-win { background: var(--fo-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 30px 60px -30px rgb(8 20 60 / .6); }
+.fo-bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--fo-line); background: var(--fo-bg); }
+.fo-bar b { font-weight: 500; }
+.fo-bar .sp { flex: 1; }
+.fo-ctl { display: inline-flex; gap: 2px; color: var(--fo-muted); }
+.fo-ctl span { width: 32px; height: 28px; display: grid; place-items: center; }
+.fo-ctl svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+.fo-lib { display: flex; align-items: stretch; min-height: 460px; }
+.fo-side { flex: 0 0 210px; background: var(--fo-side); border-right: 1px solid var(--fo-line); padding: 12px 10px; display: grid; align-content: start; gap: 2px; }
+.fo-go { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; margin-bottom: 10px; border: 1px solid var(--fo-line); border-radius: 8px; color: var(--fo-muted); background: var(--fo-bg); }
+.fo-go kbd { margin-left: auto; font: 400 11px/1 var(--font-mono); color: var(--fo-muted); }
+.fo-group { font-size: 11px; font-weight: 500; color: var(--fo-muted); padding: 10px 10px 4px; }
+.fo-item { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--fo-ink); white-space: nowrap; }
+.fo-item.on { background: var(--fo-tint); color: var(--fo-accent); font-weight: 500; }
+.fo-item em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--fo-muted); }
+.fo-tagbar { width: 3px; height: 14px; border-radius: 2px; flex: none; }
+.fo-main { flex: 1 1 auto; padding: 18px 22px; min-width: 0; }
+.fo-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fo-head h4 { margin: 0; font: 500 18px/1.2 var(--font-text); letter-spacing: -0.01em; }
+.fo-head h4 em { font-style: normal; color: var(--fo-muted); font-weight: 400; margin-left: 6px; }
+.fo-search { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--fo-line); border-radius: 8px; color: var(--fo-muted); min-width: 0; white-space: nowrap; overflow: hidden; }
+.fo-seg { display: inline-flex; border: 1px solid var(--fo-line); border-radius: 8px; overflow: hidden; }
+.fo-seg span { width: 32px; height: 30px; display: grid; place-items: center; color: var(--fo-muted); }
+.fo-seg span.on { background: var(--fo-desk); color: var(--fo-ink); }
+.fo-add { display: inline-flex; align-items: center; gap: 6px; height: 32px; color: var(--fo-accent); font-weight: 500; }
+.fo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.fo-doc { display: grid; gap: 4px; min-width: 0; }
+.fo-cover { aspect-ratio: 3 / 4; border-radius: 6px; background: var(--fo-bg); box-shadow: 0 0 0 1px var(--fo-line-2); padding: 14% 12%; display: grid; align-content: start; gap: 7px; overflow: hidden; }
+.fo-cover i { display: block; height: 4px; border-radius: 2px; background: var(--fo-line-2); }
+.fo-cover i.t { height: 8px; width: 70%; background: var(--fo-ink); opacity: .75; margin-bottom: 6px; }
+.fo-cover i.s { width: 60%; }
+.fo-cover.sheet { padding: 0; gap: 0; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 18px; }
+.fo-cover.sheet span { border-right: 1px solid var(--fo-line); border-bottom: 1px solid var(--fo-line); }
+.fo-cover.sheet span:nth-child(-n+3) { background: #e3f3ea; }
+.fo-cover.blue { background: #2456d6; } .fo-cover.blue i { background: rgb(255 255 255 / .45); } .fo-cover.blue i.t { background: #fff; opacity: 1; }
+.fo-doc b { font-weight: 500; margin-top: 6px; line-height: 1.3; }
+
+/* the reader (app frame) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+#reader .app.ui { --u-bg: var(--fo-bg); --u-border: var(--fo-line-2); --u-line: var(--fo-line); --u-r: 14px; --u-shadow: 0 24px 48px -32px rgb(0 0 0 / .35); }
+.fo-notes { height: 100%; }
+.fo-note[hidden] { display: none; }
+.fo-notes__head { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--fo-line); }
+.fo-notes__head b { font-weight: 500; font-size: 14px; }
+.fo-notes__head em { font-style: normal; color: var(--fo-muted); }
+.fo-notes__head .fo-seg { margin-left: auto; }
+.fo-notes__head .fo-seg span { width: auto; padding: 0 10px; font-size: 12px; }
+.fo-note { display: grid; grid-template-columns: 3px minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--fo-line); }
+.fo-note .fo-tagbar { grid-row: 1 / span 2; height: auto; }
+.fo-note q { quotes: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fo-note small { color: var(--fo-muted); font: 400 12px/1.4 var(--font-mono); }
+.fo-note span { grid-column: 2 / -1; color: var(--fo-muted); font-size: 12px; }
+.fo-note.on q { font-weight: 500; }
+.fo-read { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+.fo-read__top { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; background: var(--fo-bg); border-bottom: 1px solid var(--fo-line); white-space: nowrap; min-width: 0; }
+.fo-read__top b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fo-page-no { margin-left: auto; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--fo-line); border-radius: 8px; font: 400 12px/1 var(--font-mono); color: var(--fo-muted); flex: none; }
+.fo-tools { display: flex; align-items: center; gap: 2px; height: 46px; padding: 0 10px; background: var(--fo-bg); border-bottom: 1px solid var(--fo-line); overflow: hidden; }
+.fo-tool { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--fo-muted); flex: none; }
+.fo-tool.on { background: var(--fo-tint); color: var(--fo-accent); }
+.fo-sep { width: 1px; height: 20px; background: var(--fo-line); margin: 0 6px; flex: none; }
+.fo-sw { width: 16px; height: 16px; border-radius: 4px; flex: none; margin: 0 3px; }
+.fo-sw.on { box-shadow: 0 0 0 2px var(--fo-bg), 0 0 0 3.5px var(--fo-ink); }
+.fo-done { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--fo-line-2); font-weight: 500; flex: none; }
+.fo-desk { padding: 28px 32px; overflow: hidden; }
+.fo-page { color: var(--fo-ink); max-width: 600px; margin: 0 auto; font: 400 14px/1.7 var(--font-text); }
+.fo-page small { display: block; font: 400 11px/1 var(--font-mono); color: #686868; margin-bottom: 10px; }
+.fo-page h5 { margin: 0 0 14px; font: 500 22px/1.2 var(--font-text); letter-spacing: -0.015em; }
+.fo-page p { margin: 0 0 12px; }
+.fo-hl { border-radius: 2px; padding: 1px 0; }
+.fo-hl.y { background: color-mix(in oklab, #ffd230 55%, white); color: #262626; }
+.fo-hl.b { background: color-mix(in oklab, #74d4ff 45%, white); color: #262626; }
+.fo-ul { text-decoration: underline 2px #2bbf86; text-underline-offset: 3px; }
+.fo-margin { color: #262626; float: right; width: 150px; margin: 0 0 8px 16px; padding: 8px 10px; border-radius: 8px; background: #fff8dc; box-shadow: 0 0 0 1px #f2e3a6; font-size: 12px; line-height: 1.4; }
+.fo-skel { display: grid; gap: 9px; margin-top: 16px; }
+.fo-skel i { display: block; height: 6px; border-radius: 3px; background: #ececec; }
+@media (max-width: 1279px) { .fo-seg--tabs { display: none !important; } }
+@media (max-width: 639px) {
+  .fo-desk { padding: 14px; }
+  .fo-page { font-size: 13px; }
+  .fo-margin { display: none; }
+  .fo-tools .fo-hide-sm { display: none; }
+}
+
+/* hero window: the library, its story (sidebar, header and covers) in the top 260px */
+.hero__window .fo-win { max-width: 880px; }
+@media (max-width: 1023px) { .fo-side { display: none; } .fo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fo-grid .fo-doc:nth-child(4) { display: none; } }
+@media (max-width: 639px) {
+  .fo-lib { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .fo-side { display: none; }
+  .fo-main { padding: 14px; }
+  .fo-search, .fo-seg.v { display: none; }
+  .fo-grid { gap: 12px; margin-top: 14px; }
+  .fo-bar .fo-hide-sm { display: none; }
+}
+
+/* features: the four small pieces, each on its panel */
+#features .panel { --p-h: 200px; }
+.fo-card { background: var(--fo-bg); border-radius: 10px; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 36px -24px rgb(8 20 60 / .45); overflow: hidden; }
+.fo-card__bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--fo-line); white-space: nowrap; }
+.fo-card__bar b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.fo-card__bar em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--fo-muted); }
+.fo-md { padding: 14px 16px; font: 400 12.5px/1.7 var(--font-mono); color: var(--fo-ink); white-space: pre-wrap; }
+.fo-md .h { color: var(--fo-accent); }
+.fo-md .q { color: var(--fo-muted); }
+.fo-sheet { display: grid; grid-template-columns: 32px repeat(3, minmax(0, 1fr)); font: 400 12px/1 var(--font-mono); }
+.fo-sheet span { height: 30px; display: flex; align-items: center; padding: 0 8px; border-right: 1px solid var(--fo-line); border-bottom: 1px solid var(--fo-line); white-space: nowrap; overflow: hidden; }
+.fo-sheet span.hd { background: var(--fo-side); color: var(--fo-muted); justify-content: center; padding: 0; }
+.fo-sheet span.n { justify-content: flex-end; }
+.fo-sheet span.mg { grid-column: span 3; justify-content: center; font-family: var(--font-text); font-weight: 500; background: #eef4ff; color: #1f3e94; }
+.fo-tabs { display: flex; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--fo-line); background: var(--fo-side); font-size: 12px; }
+.fo-tabs span { padding: 4px 10px; border-radius: 6px; color: var(--fo-muted); }
+.fo-tabs span.on { background: var(--fo-bg); color: var(--fo-ink); box-shadow: 0 0 0 1px var(--fo-line); }
+.fo-scan { padding: 18px 20px; background: #f3f1ec; color: #3a3833; font: 400 13px/1.8 Georgia, serif; }
+.fo-scan p { margin: 0; }
+.fo-sel { background: rgb(36 86 214 / .22); box-shadow: 0 0 0 2px rgb(36 86 214 / .22); }
+.fo-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--fo-bg); box-shadow: 0 0 0 1px var(--fo-line-2); font-size: 12px; font-weight: 500; }
+.fo-ed { padding: 16px 18px; display: grid; gap: 8px; }
+.fo-ed h6 { margin: 0; font: 500 16px/1.3 var(--font-text); }
+.fo-ed p { margin: 0; color: var(--fo-ink); }
+.fo-ed .fo-caret { display: inline-block; width: 1.5px; height: 1.1em; background: var(--fo-accent); vertical-align: -2px; margin-left: 1px; }
+.fo-ed__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--fo-line); }
+
+/* the marquee row: the last row of the features section */
+.fo-formats { margin-top: var(--s-7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.fo-formats .mo-mq__track li { font: 500 clamp(22px, 2vw, 30px)/1.2 var(--font-display); letter-spacing: -0.01em; }
+
+/* statement */
+#original .t-lead { max-width: 60ch; }
+#original h2 { font-size: clamp(40px, 5.4vw, 80px); line-height: 1; letter-spacing: var(--display-tracking-xl); max-width: 14ch; }
+
+/* sync split: the Android reader on the lit ground, the presence line over its edge */
+.fo-phone { width: 300px; min-height: 600px; border-radius: 30px; border: 8px solid #1d1d1d; background: #ffffff; color: #262626; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(8 20 60 / .55); }
+.fo-phone__top { display: flex; align-items: center; gap: 10px; height: 56px; padding: 6px 14px 0; border-bottom: 1px solid #e8e8e8; white-space: nowrap; }
+.fo-phone__top b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fo-phone__page { padding: 22px 22px 40px; font-size: 12.5px; line-height: 1.6; }
+.fo-phone__page small { display: block; font: 400 11px/1 var(--font-mono); color: #686868; margin-bottom: 10px; }
+.fo-phone__page h5 { margin: 0 0 10px; font: 500 17px/1.25 var(--font-text); }
+.fo-phone__page p { margin: 0; }
+.fo-presence { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--fo-bg); box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 36px -20px rgb(8 20 60 / .5); max-width: 260px; }
+.fo-presence b { display: block; font-weight: 500; }
+.fo-presence small { display: block; color: var(--fo-muted); font-size: 12px; }
+.fo-presence .ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--fo-tint); color: var(--fo-accent); flex: none; }
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
+.facts li { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+#sync .frame--split { aspect-ratio: 5 / 4; }
+@media (min-width: 1024px) {
+  #sync .wrap > .grid { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  #sync .frame--split { aspect-ratio: auto; min-height: 0; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  #features .panel { --p-h: 300px; }
+  #features .group > .grid { flex: 1 1 auto; }
+  #features .group > .grid > .card { display: flex; flex-direction: column; }
+  #features .group > .grid > .card > .panel { flex: 1 0 auto; }
+  #faq .fo-lib-row.fo-hide-md { display: none; }
+  #sync .wrap > .grid { flex: 1 1 auto; grid-template-rows: auto minmax(360px, 1fr); }
+  #sync .frame--split { aspect-ratio: auto; margin-top: var(--s-5); }
+}
+@media (max-width: 639px) { #sync .frame--split { aspect-ratio: 5 / 3; margin-top: var(--s-4); } #sync .facts { display: none; } }
+
+/* phone trims inside the drawn pieces */
+.fo-piece { width: min(420px, calc(100% - 48px)); }
+@media (max-width: 639px) {
+  .fo .fo-hide-sm { display: none; }
+  .fo-piece { width: calc(100% - 32px); }
+  #features .panel { --p-h: 124px; }
+  .fo-formats { margin-top: var(--s-5); }
+  .fo-formats__head > .t-label { display: none; }
+  .fo-formats .mo-mq.is-still .mo-mq__track { gap: 8px 24px; }  .fo-scan { padding: 12px 14px; }
+}
+.fo-formats__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+/* settings fragments (About panel) on the lit ground */
+.fo-frame { padding: clamp(16px, 3vw, 40px); display: grid; align-content: center; }
+.fo-set { background: var(--fo-bg); border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 36px -24px rgb(8 20 60 / .45); padding: 6px 18px; }
+.fo-set__head { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--fo-line); }
+.fo-set__head b { font: 500 16px/1.2 var(--font-text); }
+.fo-set__head span:last-child { margin-left: auto; color: var(--fo-muted); }
+.fo-set__row { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
+.fo-set__row + .fo-set__row { border-top: 1px solid var(--fo-line); }
+.fo-set__row b { display: block; font-weight: 500; }
+.fo-set__row small { display: block; color: var(--fo-muted); font-size: 12.5px; margin-top: 2px; }
+.fo-toggle { flex: none; width: 36px; height: 20px; border-radius: 999px; background: var(--fo-accent); position: relative; margin-left: auto; }
+.fo-toggle::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.fo-set__label { font-size: 12px; color: var(--fo-muted); padding: 12px 0 4px; }
+.fo-lib-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--fo-line); }
+.fo-lib-row b { font-weight: 500; }
+.fo-lib-row span { color: var(--fo-muted); }
+#original .fo-orig { margin-top: var(--s-6); align-items: start; }
+#faq .fo-frame { margin-top: var(--s-4); }
+/* stacked (tablet, phone): the Built-with frame takes what the section leaves, the questions close it */
+@media (max-width: 1023px) {
+  #faq .wrap > .grid { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--s-6); }
+  #faq .wrap > .grid > .span-5 { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #faq .wrap > .grid > .span-5 > .link { align-self: flex-start; }
+  #faq .wrap > .grid > .span-5 > .fo-frame { flex: 1 1 0; min-height: 200px; --ratio: 0px; }
+}
+@media (max-width: 639px) { #faq { --h: 2; } }
+/* the close: the name across the wrap, room for its ascenders */
+.close__word { line-height: 1.05; }
+@media (max-width: 639px) {
+  .hero .pill > .muted { display: none; }
+  #original h2 { font-size: 34px; }
+  html[lang="es"] .hero h1 { font-size: 36px; }
+  #original .fo-frame { --ratio: 0px; min-height: 400px; }
+  .closing__links { gap: var(--s-4); }
+  .close__word { line-height: 1; }
+}
+
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/marquee-row/moment.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<script>(function(){try{var s=localStorage.getItem('folium-lang');var l=s||((navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en');document.documentElement.setAttribute('data-lang',l);}catch(e){}})();</script>
+</head>
+<!-- type: software
+     deal: hero centred, nav nav-centre, close close-word, footer footer-statement, rhythm space, buttons pill, mark ring (replaced by the client's own mark.svg), grounds sky (lit ground); palette card-pastels and type chivo dealt, both replaced by Folium's brand through start.mjs brand (type id instrument, self-hosted)
+     effect: Folium's own dither field (dither.ts, ported to folium.js) as the hero frame's ground; flat #2456d6 without WebGL, one still frame under reduced motion and on a phone
+     moments: marquee-row (the formats row, last row of #features), liquid-type (the #original statement headline) -->
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.5 1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 11.1l-3.4 1.8.7-3.8L2.5 6.5l3.8-.5z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M3 3.5h4a1 1 0 0 1 1 1v9a1 1 0 0 0-1-1H3zM13 3.5H9a1 1 0 0 0-1 1v9a1 1 0 0 1 1-1h4z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="3" y="3" width="4" height="4" rx="1"/><rect x="9" y="3" width="4" height="4" rx="1"/><rect x="3" y="9" width="4" height="4" rx="1"/><rect x="9" y="9" width="4" height="4" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 16 16"><path d="m9.5 3 3.5 3.5-5.5 5.5H4v-3.5z"/><path d="M3 14h10"/></symbol>
+  <symbol id="i-ul" viewBox="0 0 16 16"><path d="M5 3v4a3 3 0 0 0 6 0V3"/><path d="M4 13.5h8"/></symbol>
+  <symbol id="i-st" viewBox="0 0 16 16"><path d="M11 4.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.3 0 2.7 6 1.8 6 4.7 0 1.4-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.6"/><path d="M2.5 8h11"/></symbol>
+  <symbol id="i-note" viewBox="0 0 16 16"><path d="M3 3.5h10v6.5L10 13H3z"/><path d="M10 13v-3h3"/></symbol>
+  <symbol id="i-ink" viewBox="0 0 16 16"><path d="M2.5 12c2-3 3.5-6.5 5-6.5S8 11 10 11s2.5-3 3.5-4"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 16 16"><path d="m6 13 7-7-3-3-7 7 3 3z"/><path d="M6 13h7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 6H10a3 3 0 0 1 0 6H6"/><path d="M7.5 3.5 5 6l2.5 2.5"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 6H6a3 3 0 0 0 0 6h4"/><path d="M8.5 3.5 11 6 8.5 8.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></symbol>
+  <symbol id="i-outline" viewBox="0 0 16 16"><path d="M3 4h10M5.5 8H13M5.5 12H13"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 16 16"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M6 13.5h4M8 11v2.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><path d="M4 8h.01M8 8h.01M12 8h.01"/></symbol>
+  <symbol id="i-tabs" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="9" height="9" rx="1.5"/><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7"/></symbol>
+</svg>
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top" data-i18n="skip">Skip to content</a>
+    <a class="nav__logo" href="#top" aria-label="Folium"><span class="fo-mark" aria-hidden="true"></span><span class="nav__name">Folium</span></a>
+    <nav class="nav__links" aria-label="Main" data-i18n-aria="navLabel">
+      <div class="nav__item"><a class="nav__link" href="#reader" data-i18n="navReader">Reader</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features" data-i18n="navFeatures">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#sync" data-i18n="navSync">Sync</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq" data-i18n="navFaq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <div class="lang" role="group" aria-label="Language" data-i18n-aria="langLabel">
+        <button type="button" data-set-lang="en" aria-pressed="true" lang="en" aria-label="English">EN</button>
+        <button type="button" data-set-lang="es" aria-pressed="false" lang="es" aria-label="Español">ES</button>
+      </div>
+      <a class="btn btn--primary" href="https://github.com/dimelim/folio/releases" data-i18n="cta">Download Folium</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="https://github.com/dimelim/folio/blob/main/LICENSE"><span data-i18n="pillA">MIT licence</span><span class="muted" data-i18n="pillB">Read the licence</span></a>
+        <h1 id="hero-h" data-i18n="h1">A free PDF reader for Windows and Android</h1>
+        <p class="hero__lead" data-i18n="lead">Read, mark up and file your PDFs offline, with no account. Folium is open source under MIT and never changes your original file.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="https://github.com/dimelim/folio/releases" data-cta-main><span data-i18n="cta">Download Folium</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="https://github.com/dimelim/folio" data-i18n="source">View the source</a>
+        </div>
+      </div>
+      <div class="hero__window" role="img" aria-label="The Folium library on Windows, with four documents shown as covers" data-i18n-aria="heroAlt">
+        <canvas class="fo-dither" aria-hidden="true"></canvas>
+        <div class="ly-piece ui fo fo-win" aria-hidden="true">
+          <div class="fo-bar"><span class="fo-mark" style="width:16px;height:16px;color:var(--fo-accent)"></span><b>Folium</b><span class="sp"></span><span class="fo-ctl fo-hide-sm"><span><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></span><span><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8"/></svg></span><span><svg viewBox="0 0 10 10"><path d="m1 1 8 8M9 1 1 9"/></svg></span></span></div>
+          <div class="fo-lib">
+            <div class="fo-side">
+              <div class="fo-go"><svg class="i"><use href="#i-search"/></svg><span data-i18n="uGo">Go to…</span><kbd>Ctrl K</kbd></div>
+              <div class="fo-group" data-i18n="uLibrary">Library</div>
+              <div class="fo-item on"><svg class="i"><use href="#i-docs"/></svg><span data-i18n="uAll">All documents</span><em>4</em></div>
+              <div class="fo-item"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="uRecent">Recent</span></div>
+              <div class="fo-item"><svg class="i"><use href="#i-star"/></svg><span data-i18n="uFav">Favourites</span></div>
+              <div class="fo-item"><svg class="i"><use href="#i-book"/></svg><span data-i18n="uHistory">Reading history</span></div>
+            </div>
+            <div class="fo-main">
+              <div class="fo-head">
+                <h4><span data-i18n="uAll">All documents</span><em>4</em></h4>
+                <span class="fo-search"><svg class="i"><use href="#i-search"/></svg><span data-i18n="uSearch">Search title, author or tag</span></span>
+                <span class="fo-seg v"><span class="on"><svg class="i"><use href="#i-grid"/></svg></span><span><svg class="i"><use href="#i-list"/></svg></span></span>
+                <span class="fo-add"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="uAdd">Add</span></span>
+              </div>
+              <div class="fo-grid">
+                <div class="fo-doc"><div class="fo-cover sheet"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                <div class="fo-doc"><div class="fo-cover blue"><i class="t"></i><i></i><i class="s"></i></div></div>
+                <div class="fo-doc"><div class="fo-cover"><i class="t"></i><i></i><i></i><i class="s"></i><i></i><i></i></div></div>
+                <div class="fo-doc"><div class="fo-cover"><i class="t" style="width:50%"></i><i></i><i class="s"></i><i></i><i class="s"></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="reader" aria-labelledby="reader-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="reader-h" class="span-5" data-i18n="readerH">The reader keeps your annotations beside the page</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead" data-i18n="readerP">Pick a tool, mark a line and add a note. Each mark lands in the panel on the left with its page and colour, and a click takes you back to it.</p>
+          <a class="link" href="#features" data-i18n="readerLink">See the annotation tools</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Folium's reader: the annotation list beside a page with yellow and blue highlights and a note in the margin" data-i18n-aria="readerAlt">
+        <div class="app__pane app__pane--list">
+          <div class="fo fo-notes">
+            <div class="fo-notes__head"><b data-i18n="uAnnots">Annotations</b><em>10</em><span class="fo-seg fo-seg--tabs"><span class="on" data-i18n="uAllShort">All</span><span data-i18n="uHls">Highlights</span><span data-i18n="uNotesTab">Notes</span></span></div>
+            <div class="fo-note on"><span class="fo-tagbar" style="background:var(--fo-yellow)"></span><q data-i18n="n1">remembers where you stopped reading</q><small>p. 1</small></div>
+            <div class="fo-note"><span class="fo-tagbar" style="background:var(--fo-green)"></span><q data-i18n="n2">groups files into folders and tags</q><small>p. 1</small></div>
+            <div class="fo-note"><span class="fo-tagbar" style="background:var(--fo-blue)"></span><q data-i18n="n3">kept apart from the PDF</q><small>p. 1</small><span data-i18n="n3b">Check this before printing</span></div>
+            <div class="fo-note"><span class="fo-tagbar" style="background:var(--fo-pink)"></span><q data-i18n="n4">opens on the same page</q><small>p. 2</small></div>
+            <div class="fo-note"><span class="fo-tagbar" style="background:var(--fo-orange)"></span><q data-i18n="n5">export the notes to Markdown</q><small>p. 3</small></div>
+            <div class="fo-note"><span class="fo-tagbar" style="background:var(--fo-yellow)"></span><q data-i18n="n6">five highlight colours</q><small>p. 4</small></div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="fo fo-read">
+            <div class="fo-read__top"><svg class="i"><use href="#i-outline"/></svg><b data-i18n="uNotebook">Folium test notebook</b><svg class="i" style="color:var(--fo-muted)"><use href="#i-tabs"/></svg><span class="fo-page-no">1 / 12</span></div>
+            <div class="fo-tools">
+              <span class="fo-tool on"><svg class="i"><use href="#i-hl"/></svg></span><span class="fo-tool"><svg class="i"><use href="#i-ul"/></svg></span><span class="fo-tool"><svg class="i"><use href="#i-st"/></svg></span><span class="fo-tool"><svg class="i"><use href="#i-note"/></svg></span><span class="fo-tool fo-hide-sm"><svg class="i"><use href="#i-ink"/></svg></span><span class="fo-tool fo-hide-sm"><svg class="i"><use href="#i-erase"/></svg></span>
+              <span class="fo-sep"></span>
+              <span class="fo-sw on" style="background:var(--fo-yellow)"></span><span class="fo-sw fo-hide-sm" style="background:var(--fo-green)"></span><span class="fo-sw fo-hide-sm" style="background:var(--fo-blue)"></span><span class="fo-sw fo-hide-sm" style="background:var(--fo-pink)"></span><span class="fo-sw fo-hide-sm" style="background:var(--fo-orange)"></span>
+              <span class="fo-sep fo-hide-sm"></span>
+              <span class="fo-tool fo-hide-sm"><svg class="i"><use href="#i-undo"/></svg></span><span class="fo-tool fo-hide-sm"><svg class="i"><use href="#i-redo"/></svg></span>
+              <span class="fo-done"><svg class="i"><use href="#i-check"/></svg><span data-i18n="uDone">Done</span></span>
+            </div>
+            <div class="fo-desk">
+              <div class="fo-page">
+                <small data-i18n="uChapter">Chapter 1</small>
+                <h5 data-i18n="pH">Reading on any device</h5>
+                <p data-i18n-html="p1">Folium opens local documents and <mark class="fo-hl y">remembers where you stopped reading</mark> in each one.</p>
+                <p data-i18n-html="p2">The library <span class="fo-ul">groups files into folders and tags</span>, and notices when a file is moved or deleted.</p>
+                <p data-i18n-html="p3"><span class="fo-margin">Check this before printing</span>Highlights, notes and ink are <mark class="fo-hl b">kept apart from the PDF</mark>, so the original file never changes.</p>
+                <div class="fo-skel"><i></i><i></i><i style="width:84%"></i><i></i><i style="width:62%"></i><i></i><i></i><i style="width:76%"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 g2m" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h" data-i18n-html="featH">Features in Folium</h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3 data-i18n="f1H">PDF notes exported to Markdown</h3>
+            <p data-i18n="f1P">Send every highlight and note to Markdown or JSON.</p>
+            <div class="panel" role="img" aria-label="An export of the notebook's annotations in Markdown" data-i18n-aria="f1Alt">
+              <div class="stage stage--fade-b"><div class="at-rise to-edge fo-piece" style="--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:16px" aria-hidden="true">
+                <div class="ui fo fo-card" style="height:100%">
+                  <div class="fo-card__bar"><svg class="i"><use href="#i-docs"/></svg><b data-i18n="f1File">notebook-notes.md</b><em>Markdown</em></div>
+                  <div class="fo-md"><div class="h" data-i18n="f1L1"># Folium test notebook</div><div class="h fo-hide-sm" data-i18n="f1L2">## Page 1</div><div class="q" data-i18n="f1L3">&gt; remembers where you stopped reading</div><div class="fo-hide-sm" data-i18n="f1L6">- note: Check this before printing</div></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3 data-i18n="f2H">Excel spreadsheets, read only</h3>
+            <p data-i18n="f2P">Read .xlsx and .xls sheets with their number formats and merged cells.</p>
+            <div class="panel" role="img" aria-label="A spreadsheet open in Folium with three sheets and a merged header" data-i18n-aria="f2Alt">
+              <div class="stage stage--fade-b"><div class="at-rise to-edge fo-piece" style="--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:16px" aria-hidden="true">
+                <div class="ui fo fo-card" style="height:100%">
+                  <div class="fo-card__bar"><svg class="i"><use href="#i-grid"/></svg><b data-i18n="f2File">sales.xlsx</b><em data-i18n="f2Ro">Read only</em></div>
+                  <div class="fo-sheet">
+                    <span class="hd fo-hide-sm"></span><span class="hd fo-hide-sm">A</span><span class="hd fo-hide-sm">B</span><span class="hd fo-hide-sm">C</span>
+                    <span class="hd">1</span><span class="mg" data-i18n="f2Merged">First quarter</span>
+                    <span class="hd">2</span><span data-i18n="f2Date">Date</span><span data-i18n="f2Item">Item</span><span class="n" data-i18n="f2Amount">Amount</span>
+                    <span class="hd fo-hide-sm">3</span><span class="fo-hide-sm">2026-01-14</span><span class="fo-hide-sm" data-i18n="f2A">Paper</span><span class="n fo-hide-sm">€ 42.50</span>
+                  </div>
+                                  </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="group">
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3 data-i18n="f3H">OCR for scanned PDFs</h3>
+          <p data-i18n="f3P">Local OCR reads Spanish and English, so a scan becomes text you can search.</p>
+          <div class="panel" role="img" aria-label="A scanned page with a line of recognised text selected" data-i18n-aria="f3Alt">
+            <div class="stage stage--fade-b"><div class="at-rise to-edge fo-piece" style="--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:16px" aria-hidden="true">
+              <div class="ui fo fo-card" style="height:100%">
+                <div class="fo-card__bar"><svg class="i"><use href="#i-search"/></svg><b data-i18n="f3File">scan-letter.pdf</b><em>OCR</em></div>
+                <div class="fo-scan"><p data-i18n-html="f3Text"><span class="fo-sel">Please bring the signed copy of the lease</span><span class="fo-hide-sm"> and the keys for the second floor.</span></p></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift">
+          <h3 data-i18n="f4H">Text documents saved as PDF</h3>
+          <p data-i18n="f4P">Write in Folium and save a PDF you can edit later, or convert a .txt file.</p>
+          <div class="panel" role="img" aria-label="A new document being written in Folium, with a button to save it as PDF" data-i18n-aria="f4Alt">
+            <div class="stage stage--fade-b"><div class="at-rise to-edge fo-piece" style="--ax:max(24px, 50% - 210px);--ay:24px;--ay-sm:16px" aria-hidden="true">
+              <div class="ui fo fo-card" style="height:100%">
+                <div class="fo-card__bar"><svg class="i"><use href="#i-note"/></svg><b data-i18n="f4File">New document</b><em data-i18n="f4Save">Save as PDF</em></div>
+                <div class="fo-ed"><h6 class="fo-hide-sm" data-i18n="f4T">Reading list for March</h6><p data-i18n-html="f4Body">Finish chapter 4 and export the notes before Friday.<span class="fo-caret"></span></p></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+      <div class="fo-formats">
+        <div class="fo-formats__head"><p class="t-label muted" data-i18n="fmtLabel">Opens and exports</p><a class="link" href="https://github.com/dimelim/folio#readme" data-i18n="fmtLink">See all features</a></div>
+        <div data-moment="marquee-row" data-moment-opts='{"speed": 32}'>
+          <ul class="mo-mq__track"><li>PDF</li><li>XLSX</li><li>XLS</li><li>TXT</li><li>Markdown</li><li>JSON</li><li data-i18n="fmtAnnot">Annotated PDF</li></ul>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="original" data-moment="liquid-type" aria-labelledby="original-h">
+    <div class="wrap">
+      <h2 id="original-h" class="mo-lt__type" data-i18n="origH">The original PDF file stays untouched</h2>
+      <div class="grid fo-orig">
+        <p class="t-lead span-5" data-i18n="origP">Highlights, notes and ink are kept apart from the file. Embedded PDF JavaScript never runs, and without an account the only request Folium makes is a version check you can turn off.</p>
+        <div class="frame frame--lit fo-frame span-6 start-7" role="img" aria-label="Folium's About settings: it is up to date, and the check for updates on launch can be switched off" data-i18n-aria="origAlt">
+          <div class="ui fo fo-set" aria-hidden="true">
+            <div class="fo-set__head"><span class="fo-mark" style="width:28px;height:28px;color:var(--fo-accent)"></span><b>Folium</b><span data-i18n="setAbout">About</span></div>
+            <div class="fo-set__row"><div><b data-i18n="setUp">Folium is up to date</b><small data-i18n="setUpD">You have the latest version.</small></div></div>
+            <div class="fo-set__row fo-hide-sm"><div><b data-i18n="setCheck">Check for updates on launch</b><small data-i18n="setCheckD">Folium looks for a new version when it opens and tells you. It sends no data about you.</small></div><span class="fo-toggle"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sync" aria-labelledby="sync-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="sync-h" data-i18n="syncH">Encrypted sync between Windows and Android</h2>
+          <p class="t-lead" data-i18n="syncP">Sign in to keep your library and notes in step across Windows and Android. Your key comes from your password through Argon2id, so the server stores only encrypted data.</p>
+          <ul class="facts">
+            <li data-i18n="syncF1">Every item encrypted with AES-256-GCM</li>
+            <li data-i18n="syncF2">See which page the other device has open</li>
+            <li data-i18n="syncF3">Host your own server with Docker</li>
+          </ul>
+          <a class="link" href="https://github.com/dimelim/folio/tree/main/server" data-i18n="syncLink">Read the server code</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="Folium on an Android phone, showing that the same document is open on a Windows PC" data-i18n-aria="syncAlt">
+          <div class="stage stage--fade-br">
+            <div class="at-rise to-edge" style="--ax:max(24px, 50% - 150px);--ay:56px;--ay-sm:24px" aria-hidden="true">
+              <div class="ui fo fo-phone">
+                <div class="fo-phone__top"><svg class="i"><use href="#i-back"/></svg><b data-i18n="uNotebook">Folium test notebook</b><span class="fo-page-no">2 / 12</span><svg class="i"><use href="#i-more"/></svg></div>
+                <div class="fo-phone__page"><small data-i18n="uChapter2">Chapter 2</small><h5 data-i18n="pH2">One library, two devices</h5><p data-i18n="pP2">The library, the reading position and the notes follow your account.</p><div class="fo-skel"><i></i><i style="width:80%"></i><i></i><i style="width:66%"></i><i></i><i></i><i style="width:72%"></i><i></i></div></div>
+              </div>
+            </div>
+            <div class="at-over" style="--bx:max(16px, 50% - 134px);--by:40px" aria-hidden="true">
+              <div class="fo fo-presence"><span class="ic"><svg class="i"><use href="#i-pc"/></svg></span><span><b data-i18n="presA">Also open on Windows</b><small data-i18n="presB">Page 2, live</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h" data-i18n="faqH">Questions about Folium</h2>
+          <p class="t-lead" data-i18n="faqP">Short answers from the project's README.</p>
+          <a class="link" href="https://github.com/dimelim/folio" data-i18n="faqLink">Open the repository</a>
+          <div class="frame frame--lit fo-frame" role="img" aria-label="The open source libraries Folium is built with: PDF.js, pdf-lib, SheetJS and Tesseract" data-i18n-aria="builtAlt">
+            <div class="ui fo fo-set" aria-hidden="true">
+              <div class="fo-set__label" data-i18n="builtH">Built with</div>
+              <div class="fo-lib-row"><b>PDF.js</b><span data-i18n="b1">PDF engine, by Mozilla. Apache 2.0.</span></div>
+              <div class="fo-lib-row"><b>pdf-lib</b><span data-i18n="b2">Export and page reordering. MIT.</span></div>
+              <div class="fo-lib-row fo-hide-md"><b>SheetJS</b><span data-i18n="b3">Excel sheets. Apache 2.0.</span></div>
+              <div class="fo-lib-row fo-hide-md"><b>Tesseract</b><span data-i18n="b4">Local text recognition. Apache 2.0.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3 data-i18n="q1">Is Folium free?</h3><p data-i18n="a1">Yes. Folium is free and open source under the MIT licence, and its code is on GitHub.</p></div>
+          <div class="faq__item"><h3 data-i18n="q2">Do I need an account to use Folium?</h3><p data-i18n="a2">No. Reading, notes and the library work offline without one. An account is only for sync.</p></div>
+          <div class="faq__item"><h3 data-i18n="q4">Do I need admin rights on Windows?</h3><p data-i18n="a4">No. The installer sets Folium up for your user only and registers it as a PDF viewer.</p></div>
+          <div class="faq__item"><h3 data-i18n="q5">How does Folium update?</h3><p data-i18n="a5">On their own, on Windows and Android. Every update is signed, and the signature is checked before it installs.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h" data-i18n="closeH">Read your PDFs with Folium</h2><p class="t-lead" data-i18n="closeP">Free for Windows and Android, from the releases page on GitHub.</p></div>
+        <a class="btn btn--primary" href="https://github.com/dimelim/folio/releases" data-cta-main><span data-i18n="cta">Download Folium</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Folium</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="fo-mark" aria-hidden="true"></span>Folium</a>
+        </div>
+        <div class="span-2 start-9 footer__col"><h3 data-i18n="colProduct">Product</h3><ul><li><a href="#reader" data-i18n="navReader">Reader</a></li><li><a href="#features" data-i18n="navFeatures">Features</a></li><li><a href="#sync" data-i18n="navSync">Sync</a></li><li><a href="#faq" data-i18n="navFaq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="colProject">Project</h3><ul><li><a href="https://github.com/dimelim/folio" data-i18n="colCode">Source code</a></li><li><a href="https://github.com/dimelim/folio/releases" data-i18n="colReleases">Releases</a></li><li><a href="https://github.com/dimelim/folio/blob/main/LICENSE" data-i18n="colLicence">MIT licence</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span data-i18n="legal">&copy; 2026 Folium. Open source under the MIT licence.</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="folium.js"></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
